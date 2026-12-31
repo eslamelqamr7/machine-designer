@@ -112,3 +112,6 @@ S.rebar=(i,c)=>{if(i.fd==='0'){c.As=0;return{s:'warn',m:'مفيش تسليح ج�
 S.test=(i,c)=>{c.Qt=1.25*i.Q;c.dT=tip(i,c.o,(c.Qt+i.mL+i.mh)*g).d;const u=(1.25*i.Q+i.mL)*g/(1.5*c.f2*c.P);return{s:'ok',m:`حمل الاختبار ${f(c.Qt)} kg، والترخيم المتوقع ${f(c.dT)} mm`,sub:[`Q_test = 1.25 × ${f(i.Q)} = ${f(c.Qt)} kg`,`δ_test = ${f(c.dT)} mm`],out:[r('حمل الاختبار',c.Qt,'mass','kg',1),r('الترخيم المتوقع وقت الاختبار',c.dT,'len','mm')]}};
 export const ORDER=['duty','geo','boom','ltb','wheel','head','brg','pin','roll','axle','ring','plates','conn','col','defl','slew','anch','base','weld','fat','found','stab','rebar','test'];
 export function run(i){const c={},o={};for(const k of ORDER)o[k]=S[k](i,c);return{c,o}}
+
+// نسبة استغلال كل خطوة (1 = على الحد). الاقتراح بيسيب هامش 8%، والمستخدم يقدر يقرّب لحد 1
+export function use(i,c){const l=i.fy/1.1;return{boom:c.ub,ltb:c.ul,wheel:c.uw,brg:2/c.s0,pin:c.svp/309,roll:c.ur,axle:Math.max(2/c.s0r,c.sa/309,c.pb/(1.5*l)),ring:c.svr/(i.fyp/1.1),plates:c.uh,conn:c.uc,col:c.uk,defl:c.dt/c.dl,anch:c.ua,base:Math.max(c.sbp/l,c.sg/l),weld:c.sw/c.fw,found:c.uco,stab:Math.max(c.uo,c.us||0),fat:c.uf}}
