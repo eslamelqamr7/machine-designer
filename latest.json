@@ -1,10 +1,10 @@
 {
- "versionName": "1.5",
- "notes": "الونش: هامش أمان 8% في كل بند، وقفل لرؤوس مسامير الدراع، وتغيير الرولات من غير فك الراس",
+ "versionName": "1.6",
+ "notes": "الونش: تعب اللحام اتصحح (لف الحمل ونوع اللحام)، وأوزان هويست من كتالوج، وتنبيهات تركيب",
  "web": {
-  "version": 6,
+  "version": 7,
   "file": "index.html",
-  "sha256": "f5bf955e13d555fe91267dedbfabe0fd43124abd2aaca942ac6aeae337877ea3"
+  "sha256": "7f71dae8b9a78dd223170296540b3dd1e9efbc5e835a523533fc4f79a716a142"
  },
  "apk": {
   "versionCode": 4,
