@@ -1,0 +1,3 @@
+import {box3,depth,samples} from './geo.js';
+// يرجع أزواج القطع المتداخلة وعمق التداخل
+export function clash(list,skip=()=>false,tol=.6,step=14){const S=[];list.forEach(p=>p.sol.forEach(s=>S.push({p,s,b:box3(s)})));const R={};for(let a=0;a<S.length;a++)for(let b=a+1;b<S.length;b++){const A=S[a],B=S[b];if(A.p===B.p||skip(A.p.no,B.p.no))continue;let ok=true;for(let k=0;k<3;k++)if(Math.min(A.b[k+3],B.b[k+3])-Math.max(A.b[k],B.b[k])<tol){ok=false;break}if(!ok)continue;let m=0,w=null;for(const[X,Y]of[[A,B],[B,A]]){X.c=X.c||samples(X.s,step);for(const P of X.c){const d=depth(Y.s,P);if(d>m){m=d;w=P}}}if(m>tol){const k=A.p.no+' × '+B.p.no;if(!R[k]||R[k][0]<m)R[k]=[m,w.map(v=>Math.round(v))]}}return R}

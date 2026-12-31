@@ -1,0 +1,50 @@
+# بيفتح البرنامج زي الموبايل ويمشي على كل شاشة لكل مكنة. python3 tests/ui.py
+import asyncio,base64,io,os,re,sys,zipfile
+from playwright.async_api import async_playwright
+S="window.Native={versionCode:()=>99,ready(){},share(t){window.sh=t},print(n){window.pn=n},saveFile(n,m,b){window.sf=[n,m,b]},shareFile(){},applyUpdate(){},rollback(){},openUrl(){},fetchText(i){setTimeout(()=>__native(i,false,'HTTP 404'),20)}}"
+U='file://'+os.path.abspath('dist/index.html');SHOT=os.environ.get('SHOT')
+async def main():
+  async with async_playwright() as p:
+    b=await p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']);er=[]
+    async def page():
+      c=await b.new_context(viewport={'width':390,'height':800},device_scale_factor=1,is_mobile=True,has_touch=True);g=await c.new_page();g.on('pageerror',lambda e:er.append(str(e)));g.on('console',lambda m:er.append(m.text) if m.type=='error' else None);await g.add_init_script(S);await g.goto(U);await g.click('#wel');return g
+    g=await page();ids=await g.evaluate("[...document.querySelectorAll('.mc[data-m]')].map(x=>x.dataset.m)");await g.context.close();print('machines',ids)
+    for m in ids:
+      g=await page();n=0
+      async def ok(w):
+        nonlocal n;n+=1;t=await g.inner_text('#main');bad=[l for l in t.split('\n') if re.search(r'NaN|undefined|Infinity|=>|\[object',l)]
+        if bad: er.append(f'{m} {w}: {bad[:2]}')
+        ov=await g.evaluate("(()=>{const m=document.querySelector('#main');return m.scrollWidth-m.clientWidth})()")
+        if ov>1 and w!='3d': er.append(f'{m} {w}: overflow {ov}')
+        if SHOT and w in('3d','parts','flow','cost'): await g.screenshot(path=f'{SHOT}/{m}_{w}.png')
+      await g.click(f'[data-a=open][data-m={m}]')
+      for q in await g.query_selector_all('input[data-b]'):
+        await q.fill(re.sub(r'[^\d.]','',await q.get_attribute('placeholder')))
+      await g.click('[data-a=create]');await g.wait_for_selector('.nd');st=await g.evaluate("document.querySelectorAll('[data-nd]').length");await ok('step 1')
+      for k in range(st-1):
+        await g.evaluate("[...document.querySelectorAll('[data-go]')].pop().click()");await ok(f'step {k+2}')
+        for d in await g.evaluate("[...new Set([...document.querySelectorAll('#main [data-dim]')].map(x=>x.dataset.dim))]"):
+          await g.evaluate("d=>document.querySelector(`#main [data-dim=\"${d}\"]`).click()",d)
+      await g.click('[data-tab=view]');await g.wait_for_timeout(700);await ok('3d')
+      await g.click('[data-tab=gdt]')
+      for s in('fits','sym','clr'): await g.click(f'[data-sub="gdt:{s}"]');await ok(s)
+      await g.click('[data-tab=mfg]')
+      for s in('flow','ops','calc','chk','parts'):
+        await g.click(f'[data-sub="mfg:{s}"]');await ok(s)
+        for j in range(await g.evaluate("document.querySelectorAll('[data-op]').length") if s=='ops' else 0):
+          await g.evaluate(f"document.querySelector('[data-op=\"{j}\"]').click()");await ok(f'op {j}')
+      ps=await g.evaluate("[...new Set([...document.querySelectorAll('#main [data-part]')].map(x=>x.dataset.part))]")
+      for q in ps:
+        await g.evaluate("q=>document.querySelector(`#main [data-part=\"${q}\"]`).click()",q);t=await g.inner_text('.sheet')
+        if re.search('NaN|undefined',t): er.append(f'{m} part {q}')
+        await g.evaluate("__back()")
+      await g.click('[data-a=zip]');await g.click('#fs');z=zipfile.ZipFile(io.BytesIO(base64.b64decode((await g.evaluate('sf'))[2])));d=[x for x in z.namelist() if x.endswith('.dxf')]
+      if not d or 'parts_list.csv' not in z.namelist(): er.append(m+' zip')
+      await g.click('[data-a=dpdf]');await g.wait_for_timeout(500)
+      if not await g.evaluate('window.pn'): er.append(m+' pdf')
+      await g.click('[data-tab=cst]');await ok('cost');print(f'{m}: {st} خطوة، {len(ps)} قطعة، {len(d)} DXF، {n} شاشة');await g.context.close()
+    await b.close()
+  for e in er[:20]: print('✗',e)
+  if er: sys.exit(1)
+  print('✓ الواجهة تمام')
+asyncio.run(main())

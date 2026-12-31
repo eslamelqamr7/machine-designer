@@ -1,0 +1,9 @@
+node_modules/
+dist/
+out/
+key/
+*.jks
+password.txt
+android/assets/index.html
+android/res/mipmap-*/ic.png
+__pycache__/

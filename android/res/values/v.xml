@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="utf-8"?><resources><string name="app">مصمم المكن</string><color name="bar">#FFFFFF</color><color name="nav">#7A4A1E</color>
+<style name="Main" parent="@android:style/Theme.Material.Light.NoActionBar"><item name="android:statusBarColor">@color/nav</item><item name="android:navigationBarColor">@color/nav</item><item name="android:colorAccent">@color/nav</item><item name="android:windowBackground">@color/bar</item></style></resources>

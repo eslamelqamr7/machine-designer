@@ -1,0 +1,34 @@
+// مكنة تعليمية صغيرة: ترابيزة شغل. مش بتظهر في البرنامج. انسخ الملف ده لـ src/machines/ لما تعمل مكنة جديدة
+import {fmt as f} from '../src/units.js';import {crect,plate,bbox,netArea,cutLen,sol,STEEL} from '../src/geo.js';import {mach} from '../src/tol.js';
+const g=9.81,E=210000,r=(t,v,q,u)=>({t,v,q,u});
+const IN={W:{t:'الحمل على الترابيزة',q:'mass',u:'kg',d:300,min:10,max:3000},L:{t:'الطول',q:'len',u:'mm',d:1200,min:400,max:2900},B:{t:'العرض',q:'len',u:'mm',d:700,min:300,max:1400},H:{t:'الارتفاع',q:'len',u:'mm',d:850,min:300,max:1500},t:{t:'تخانة السطح',q:'len',u:'mm',d:8,min:3,max:30},a:{t:'ضلع ماسورة الرجل',q:'len',u:'mm',d:50,min:30,max:120},w:{t:'تخانة ماسورة الرجل',q:'len',u:'mm',d:3,min:2,max:8}};
+const defaults=()=>Object.fromEntries(Object.entries(IN).map(([k,v])=>[k,v.d]));
+// كل خطوة بترجع: s (ok / warn / bad)، m جملة للعامل، sub سطور التعويض، out النتايج
+function run(i){const c={},o={};c.P=1.5*i.W*g;o.duty={s:'ok',m:`الحمل التصميمي ${f(c.P/1000)} kN`,sub:[`P = 1.5 × ${f(i.W)} × 9.81 = ${f(c.P)} N`],out:[r('الحمل التصميمي',c.P,'force','kN')]};
+ c.M=c.P*i.L/8;c.s=6*c.M/(i.B*i.t**2);o.top={s:c.s<=235/1.1?'ok':'bad',m:c.s<=235/1.1?`إجهاد السطح ${f(c.s)} MPa`:'السطح رفيع. تخّنه',sub:[`M = P·L/8 = ${f(c.M/1e6)} kN·m`,`σ = 6M/(B·t²) = ${f(c.s)} MPa`],out:[r('إجهاد السطح',c.s,'stress','MPa')]};
+ c.hl=i.H-i.t-8;const b=i.a-2*i.w,A=i.a**2-b*b,I=(i.a**4-b**4)/12;c.Ncr=Math.PI**2*E*I/(2*c.hl)**2;c.n=Math.min(c.Ncr/(c.P/4),235*A/(c.P/4));o.leg={s:c.n>=3?'ok':'bad',m:`الرجل تستحمل ${f(c.n)} مرة قد الحمل`,sub:[`N_cr = π²EI/(2H)² = ${f(c.Ncr/1000)} kN`],out:[r('أمان الرجل',c.n)]};return{c,o}}
+// بيملا القيم اللي المستخدم ملمسهاش (t = اللي لمسه)، من الأرخص للأغلى
+function suggest(i,t){const set=(k,v)=>{if(!t[k])i[k]=v};for(const v of[5,6,8,10,12,15,20,25,30]){set('t',v);if(run(i).o.top.s==='ok')break}for(const v of[40,50,60,80,100]){set('a',v);set('w',v>60?4:3);if(run(i).o.leg.s==='ok')break}return i}
+const STEPS=[
+{id:'duty',t:'الحمل',en:'Load',part:'top',inp:['W'],q:'الترابيزة هتشيل كام.',eq:['P = 1.5·W·g'],sym:[['W','الوزن','kg']],why:'معامل 1.5 للأمان.',skip:'هتصمم على أقل من الواقع.',alt:'محسبناش خبطة، لأن الحمل بيتحط بالراحة.',ref:'EN 1990'},
+{id:'top',t:'السطح',en:'Top plate',part:'top',inp:['L','B','t'],q:'السطح ميتنيش.',eq:['σ = 6M/(B·t²)'],sym:[['M','العزم','N·mm']],why:'الحمل الموزع بيتني السطح بين الأرجل.',skip:'السطح يقعّر.',alt:'ممكن كمر تحت السطح بدل التخانة.',ref:'EN 1993-1-1'},
+{id:'leg',t:'الأرجل',en:'Legs',part:'leg',inp:['H','a','w'],tol:['pos'],q:'الأرجل متنبعجش.',eq:['N_cr = π²EI/(2H)²'],sym:[['I','عزم القصور','mm⁴']],why:'رجل طويلة ورفيعة بتنبعج قبل ما تنضغط.',skip:'الترابيزة تقع على جنب.',alt:'أخدنا الطول الفعال 2H لأن مفيش شكالات.',ref:'EN 1993-1-1'}];
+function parts(i,c){const L=[],P=(no,t,en,q,x)=>{const p={no,t,en,q,sol:[],...x};if(p.flat){const b=bbox(p.flat);p.bx=[b[2]-b[0],b[3]-b[1]];p.kg=netArea(p.flat)*p.th*STEEL;p.kind=p.flat.bend.length?'bend':'laser'}L.push(p)};
+ const x=i.L/2-i.a,z=i.B/2-i.a,C=[[-x,-z],[x,-z],[x,z],[-x,z]],hf=C.flatMap(()=>[]),k=i.a/2+12;void hf;
+ P('T1','السطح','Top plate',1,{th:i.t,mat:'S235',g:'top',flat:plate(crect(0,0,i.L,i.B)),sol:[sol('top','y',i.H-i.t,i.H,crect(0,0,i.L,i.B))],note:'الأرجل تتلحم فيه من تحت.'});
+ P('L1','الرجل','Leg',4,{kind:'saw',mat:'S235',stock:`${i.a}×${i.a}×${i.w}`,len:c.hl,kg:(i.a**2-(i.a-2*i.w)**2)*c.hl*STEEL,g:'leg',sol:C.map(q=>sol('leg','y',8,8+c.hl,crect(q[0],q[1],i.a,i.a),[crect(q[0],q[1],i.a-2*i.w,i.a-2*i.w)]))});
+ P('F1','قدم الرجل','Foot plate',4,{th:8,mat:'S235',g:'leg',flat:plate(crect(0,0,i.a+60,i.a+60),[[-k,-k,12],[k,k,12]]),sol:C.map(q=>sol('leg','y',0,8,crect(q[0],q[1],i.a+60,i.a+60),[[q[0]-k,q[1]-k,12],[q[0]+k,q[1]+k,12]]))});
+ P('N1','جاويط أرضي','Floor anchor',8,{kind:'buy',mat:'',spec:[['المواصفة','M10 × 80']],g:'leg'});
+ const S={};L.forEach(p=>{if(p.flat){const s=S[p.th]=S[p.th]||{th:p.th,mat:p.mat,a:0,kg:0,n:0,cut:0};s.a+=p.bx[0]*p.bx[1]*p.q/1e6;s.kg+=p.kg*p.q;s.n+=p.q;s.cut+=cutLen(p.flat)*p.q/1000}});
+ return{list:L,ck:[{t:'السطح جوه لوح 1500 × 3000',ok:i.L<=2980&&i.B<=1480,m:`${f(i.L)} × ${f(i.B)}`}],sheet:Object.values(S),kgMade:L.reduce((a,p)=>a+(p.kg||0)*p.q,0),kgBuy:0,V:{}}}
+const FITS=[],GDT=[{id:'pos',t:'مكان خروم القدم',sym:'pos',dat:'',on:'قدم الرجل',part:'leg',why:'عشان الجاويط يدخل.',loose:'هتوسع الخرم.',tight:'الليزر بيجيبها لوحده.',how:'قالب.'}];
+const tol=(i,c)=>({F:{},G:{pos:{v:1,dia:1,sub:['خرم Ø12 وجاويط M10: (12 − 10)/2 = 1 mm'],src:'معادلة المسمار الحر'}},C:[],D:[{t:'الطول',e:'Length',v:i.L,p:mach(i.L),s:'ISO 2768-m'}]});
+const OPS=[{t:'قص',h:1,m:'ليزر ومنشار',part:'top',do:['قص السطح والأقدام','قص الأرجل'],gate:'الأرجل ±1 mm.',why:'رجل أطول تخلي الترابيزة تهز.'},{t:'لحام ودهان',h:3,m:'لحام',part:'leg',do:['الحم الأقدام','الحم الأرجل عدل','ادهن'],gate:'السطح موزون.',why:'اللحام بيشد.'}];
+const flow=[{id:'buy',t:'خامات وجوايط',en:'Buy',k:'buy',p:[],raw:'sheet',f:p=>p.kind==='buy'},{id:'cut',t:'القص',en:'Cut',k:'laser',p:['buy'],op:0,f:p=>p.kind==='laser'||p.kind==='saw'},{id:'wld',t:'لحام ودهان',en:'Weld and paint',k:'weld',p:['cut'],op:1,f:()=>false}];
+function cost(i,c,o={}){const P=parts(i,c),rows=[['st','الحديد','Steel',P.kgMade,'kg',48,'تقدير']].map(([k,t,en,Q,u,p,n])=>({k,t,en,Q,u,P:o[k]??p,n,sum:Q*(o[k]??p),mine:o[k]!==undefined})),D={hrs:4,rate:350,oh:0,mk:35},G=k=>o[k]??D[k],mat=rows.reduce((a,x)=>a+x.sum,0),lab=G('hrs')*G('rate'),oh=(mat+lab)*G('oh')/100,tot=mat+lab+oh,sell=tot*(1+G('mk')/100);return{rows,mat,lab,oh,tot,sell,profit:sell-tot,margin:(sell-tot)/sell*100,g:G}}
+export default{id:'example',t:'ترابيزة شغل',en:'Work table',icon:'<path d="M8 18H64M14 18V46M58 18V46"/>',IN,defaults,run,STEPS,FITS,GDT,
+ META:{W:['Load','الوزن الكلي على السطح','top'],L:['Length','طول السطح','top'],B:['Width','عرض السطح','top'],H:['Height','من الأرض لوش السطح','leg'],t:['Top thickness','تخانة لوح السطح','top'],a:['Leg size','ضلع الماسورة المربعة','leg'],w:['Leg wall','تخانة جدار الماسورة','leg']},
+ OUT:{duty:[['Design load','top']],top:[['Plate stress','top']],leg:[['Leg safety','leg']]},BASIC:['W','L','B','H'],EX:{W:'300',L:'1200',B:'700',H:'850'},suggest,AUTO:['t','a','w'],tol,OPS,CHECK:['الترابيزة موزونة'],cost,parts,flow,
+ V3:{NAMES:{top:'السطح',leg:'الأرجل'},PSTEP:{top:'top',leg:'leg'},COL:{top:0xb9bec4,leg:0x2c6fa8},EXP:{top:[0,400,0],leg:[0,0,0]}},
+ spec:(k,i,c)=>({L:{p:[[-i.L/2,i.H+20,i.B/2],[i.L/2,i.H+20,i.B/2]],two:true},B:{p:[[i.L/2,i.H+20,-i.B/2],[i.L/2,i.H+20,i.B/2]],two:true},H:{p:[[i.L/2+40,0,i.B/2],[i.L/2+40,i.H,i.B/2]],two:true}})[k]||null,
+ first:'ترابيزة 300 كجم',line:i=>`${f(i.L)} × ${f(i.B)} mm`,heavy:()=>'',datums:[],views:[['','جنب','0,0,1']],hide:['top'],dims:(p,i)=>p==='top'?`${f(i.L)} × ${f(i.B)} × ${f(i.t)}`:`${f(i.a)}×${f(i.a)}×${f(i.w)}`,skip:()=>false,sweep:()=>[{W:50,L:800,B:500,H:700},{W:300},{W:1000,L:2000,B:900,H:900},{W:2000,L:1500,B:800,H:800}]};

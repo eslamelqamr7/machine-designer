@@ -1,0 +1,22 @@
+// فحص أي مكنة: العقد كامل، والحسابات، والقطع، والتداخل. node tests/check.mjs [full] [id]
+import MACHINES from '../src/machines/index.js';import example from './example.js';import {fit} from '../src/iso286.js';import {clash} from '../src/clash.js';import {bbox,badOutline,dxf} from '../src/geo.js';
+const full=process.argv.includes('full'),only=process.argv.slice(2).find(a=>a!=='full');let bad=0;
+for(const K of[...MACHINES,example]){if(only&&K.id!==only)continue;const E={};const err=(k,x='')=>{(E[k]=E[k]||[]).push(x)};
+ for(const k of['id','t','en','icon','IN','defaults','run','STEPS','FITS','GDT','META','OUT','BASIC','EX','suggest','AUTO','tol','OPS','CHECK','cost','parts','flow','V3','first','line','heavy','datums','views','hide','dims','sweep'])if(K[k]===undefined)err('ناقص في المكنة',k);
+ for(const k of['NAMES','PSTEP','COL','EXP'])if(!K.V3[k])err('ناقص في V3',k);
+ for(const k in K.V3.NAMES){if(K.V3.COL[k]===undefined)err('لون ناقص',k);if(!K.V3.EXP[k])err('اتجاه تفكيك ناقص',k)}
+ for(const s of K.STEPS){for(const k of['t','en','q','eq','sym','why','skip','alt','ref','part','inp'])if(!s[k])err('ناقص في الخطوة '+s.id,k);s.inp.forEach(x=>K.IN[x]||err('مدخل مش موجود',s.id+':'+x));(s.tol||[]).forEach(x=>[...K.FITS,...K.GDT].some(q=>q.id===x)||err('تفاوت مش موجود',x));if(!K.V3.NAMES[s.part])err('part مش في V3',s.id);if(s.p&&!K.STEPS.some(q=>q.id===s.p))err('الأب مش موجود',s.id)}
+ const used=new Set(K.STEPS.flatMap(s=>s.inp));for(const k in K.IN){if(!K.META[k])err('META ناقص',k);else if(K.META[k].length<3||!K.V3.NAMES[K.META[k][2]])err('META غلط',k);if(K.id!=='belt'&&!used.has(k))err('مدخل مش في أي خطوة',k)}
+ K.AUTO.forEach(k=>K.IN[k]||err('AUTO',k));K.BASIC.forEach(k=>{K.IN[k]||err('BASIC',k);if(!K.IN[k].opt&&K.EX[k]===undefined)err('EX ناقص',k)});K.flow.forEach(n=>n.p.forEach(q=>K.flow.some(x=>x.id===q)||err('فلو: الأب مش موجود',n.id)));K.flow.forEach(n=>{if(n.op!==undefined&&!K.OPS[n.op])err('فلو: عملية مش موجودة',n.id)});
+ const S=K.sweep(full);let ready=0;const why={};
+ for(const t of S){const id=JSON.stringify(t),i={...K.defaults(),...t};let c,o,P,T;try{K.suggest(i,{});({c,o}=K.run(i));T=K.tol(i,c);c.fits=Object.fromEntries(Object.entries(T.F).map(([k,q])=>[k,q.hole?q.H:q.s]));P=K.parts(i,c);K.cost(i,c)}catch(e){err('وقع: '+e.message.slice(0,80),id);continue}
+  for(const s of K.STEPS){const r=o[s.id];if(!r){err('الخطوة من غير نتيجة',s.id);continue}if(/NaN|undefined|Infinity/.test([r.m||'',...r.sub].join()))err('NaN في '+s.id,id);r.out.forEach(q=>(typeof q.v==='string'?!/NaN|undefined/.test(q.v):Number.isFinite(q.v))||err('رقم غلط في '+s.id,q.t))}
+  K.FITS.forEach(q=>{const z=T.F[q.id];if(!z||(!fit(z.d,z.H,z.s)&&z.d<=250))err('توافق '+q.id,id)});K.GDT.forEach(q=>{if(!T.G[q.id]||!(T.G[q.id].v>0))err('GD&T '+q.id,id)});
+  const nr=[...K.STEPS.filter(s=>o[s.id]&&o[s.id].s==='bad').map(s=>s.t),...P.ck.filter(k=>!k.ok).map(k=>k.t)];if(nr.length){nr.forEach(k=>why[k]=(why[k]||0)+1)}else ready++;
+  if(!P.list.length)continue;const no=new Set();for(const p of P.list){if(no.has(p.no))err('رقم قطعة مكرر',p.no);no.add(p.no);if(!K.flow.some(n=>n.f(p)))err('قطعة مش في الفلو',p.no);if(!['laser','bend','saw','turn','buy'].includes(p.kind))err('نوع القطعة',p.no);
+   p.sol.forEach(s=>{if(!(s.b>s.a)||s.p.some(v=>v.some(x=>!Number.isFinite(x))))err('مجسم غلط '+p.no,id);if(!K.V3.NAMES[s.g])err('مجموعة 3D مش موجودة',s.g)});
+   if(p.flat){for(const q of[p.flat.out,...p.flat.cut]){const e=badOutline(q);if(e.length)err('محيط '+p.no+' '+e[0],id)}const B=bbox(p.flat);p.flat.cir.forEach((a,k)=>{if(a[0]-a[2]/2<B[0]+.5||a[0]+a[2]/2>B[2]-.5||a[1]-a[2]/2<B[1]+.5||a[1]+a[2]/2>B[3]-.5)err('خرم بره القطعة '+p.no,id);p.flat.cir.forEach((q,j)=>{if(j>k&&Math.hypot(a[0]-q[0],a[1]-q[1])<(a[2]+q[2])/2+.5)err('خرمين فوق بعض '+p.no,id)})});if(/NaN|undefined/.test(dxf(p.flat)))err('DXF '+p.no,id)}}
+  if(!nr.length){const r=clash(P.list,K.skip||(()=>false),.6,full?20:28);for(const k in r)err('تداخل '+k,`${r[k][0].toFixed(1)} mm @${r[k][1]} ${id}`)}}
+ const need=Math.ceil(S.length*(K.minReady??1));if(ready<need)err('مقاسات جاهزة قليلة',`${ready} من ${S.length}، المطلوب ${need}. الأسباب: ${JSON.stringify(why)}`);
+ const n=Object.keys(E).length;bad+=n;console.log(`${n?'✗':'✓'} ${K.id}: ${ready}/${S.length} مقاس جاهز للتصنيع${Object.keys(why).length?'، والباقي متوقف بسبب '+Object.keys(why).slice(0,3).join('، '):''}`);for(const k in E)console.log('   ✗',k,'×'+E[k].length,E[k].slice(0,2).join(' | '))}
+if(bad){console.log('فيه أخطاء:',bad);process.exit(1)}

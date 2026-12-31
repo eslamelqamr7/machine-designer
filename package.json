@@ -1,0 +1,20 @@
+{
+ "name": "machine-designer",
+ "version": "1.4.0",
+ "description": "مصمم المكن",
+ "main": "src/main.js",
+ "scripts": {
+  "build": "node tools/build.mjs",
+  "check": "node tests/check.mjs",
+  "check:full": "node tests/check.mjs full",
+  "test": "node tests/check.mjs && node tools/build.mjs && python3 tests/ui.py"
+ },
+ "dependencies": {
+  "@fontsource/ibm-plex-sans-arabic": "^6.0.1",
+  "esbuild": "^0.28.2",
+  "fflate": "^0.8.4",
+  "three": "^0.188.0"
+ },
+ "type": "module",
+ "private": true
+}
