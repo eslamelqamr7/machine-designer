@@ -19,8 +19,11 @@ jobs:
       - name: apply
         env: {BODY: "${{ github.event.issue.body }}"}
         run: set -o pipefail; node tools/apply-issue.mjs 2>&1 | tee log.txt
-      - run: pip install -q playwright && python3 -m playwright install --with-deps chromium >/dev/null
+      - run: pip install -q playwright
+        timeout-minutes: 5
       - name: test
+        timeout-minutes: 10
+        env: {CHANNEL: chrome}
         run: set -o pipefail; npm test 2>&1 | tee -a log.txt
       - if: always()
         uses: actions/upload-artifact@v4

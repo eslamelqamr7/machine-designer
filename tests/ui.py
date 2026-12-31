@@ -5,7 +5,7 @@ S="window.Native={versionCode:()=>99,ready(){},share(t){window.sh=t},print(n){wi
 U='file://'+os.path.abspath('dist/index.html');SHOT=os.environ.get('SHOT')
 async def main():
   async with async_playwright() as p:
-    b=await p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']);er=[]
+    b=await p.chromium.launch(channel=os.environ.get('CHANNEL') or None,args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']);er=[]
     async def page():
       c=await b.new_context(viewport={'width':390,'height':800},device_scale_factor=1,is_mobile=True,has_touch=True);g=await c.new_page();g.on('pageerror',lambda e:er.append(str(e)));g.on('console',lambda m:er.append(m.text) if m.type=='error' else None);await g.add_init_script(S);await g.goto(U);await g.click('#wel');return g
     g=await page();ids=await g.evaluate("[...document.querySelectorAll('.mc[data-m]')].map(x=>x.dataset.m)");await g.context.close();print('machines',ids)
