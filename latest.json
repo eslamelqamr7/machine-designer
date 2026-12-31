@@ -1,10 +1,10 @@
 {
- "versionName": "1.4",
- "notes": "مكنة جديدة: ونش ماسورة من 50 كجم لـ 5 طن، بحسابات وقطع وفلو تصنيع",
+ "versionName": "1.5",
+ "notes": "الونش: هامش أمان 8% في كل بند، وقفل لرؤوس مسامير الدراع، وتغيير الرولات من غير فك الراس",
  "web": {
-  "version": 5,
+  "version": 6,
   "file": "index.html",
-  "sha256": "5a1a77a5751d501239773cf1171cc50d7bb8b99c04fdeec1922409861ac2c1fb"
+  "sha256": "f5bf955e13d555fe91267dedbfabe0fd43124abd2aaca942ac6aeae337877ea3"
  },
  "apk": {
   "versionCode": 4,
