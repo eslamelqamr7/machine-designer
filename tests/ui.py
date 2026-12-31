@@ -57,7 +57,7 @@ async def main():
       await g.click('[data-a=dpdf]');await g.wait_for_timeout(500)
       if not await g.evaluate('window.pn'): er.append(m+' pdf')
       out=os.environ.get('OUT')
-      await g.click('[data-a=step]');await g.click('#fs');sf=await g.evaluate('sf');st2=base64.b64decode(sf[2]).decode()
+      await g.click('[data-a=step]');await g.click('[data-stx="1"]');await g.wait_for_selector('#fs',timeout=20000);await g.click('#fs');sf=await g.evaluate('sf');st2=base64.b64decode(sf[2]).decode()
       if not st2.startswith('ISO-10303-21') or st2.count('MANIFOLD_SOLID_BREP')<10: er.append(m+' step')
       if out: open(f'{out}/{m}.step','w').write(st2)
       await g.click('[data-a=xls]');await g.click('#fs');sf=await g.evaluate('sf');x=base64.b64decode(sf[2]);zx=zipfile.ZipFile(io.BytesIO(x))
@@ -65,7 +65,7 @@ async def main():
       if out: open(f'{out}/{m}.xlsx','wb').write(x)
       await g.click('[data-a=quote]')
       for k,v in {'o.name':'شركة الاختبار <للتصنيع>','o.email':'me@test.com','o.phones':'01000000000\n01111111111','c.name':'شركة العميل','c.email':'client@test.com','q.price':'125,000','q.vat':'14','q.ship':'5000'}.items(): await g.fill(f'[data-q="{k}"]',v)
-      await g.click('[data-a=qpdf]');await g.wait_for_timeout(3500);h=await g.evaluate("document.querySelector('#prt').innerText") if await g.evaluate("(window.pn||'').startsWith('عرض سعر')") else ''
+      await g.evaluate('window.pn=""');await g.click('[data-a=qpdf]');await g.wait_for_function("(window.pn||'').startsWith('عرض سعر')",timeout=60000);h=await g.evaluate("document.querySelector('#prt').innerText") if await g.evaluate("(window.pn||'').startsWith('عرض سعر')") else ''
       if '148,200' not in h or re.search('NaN|undefined',h): er.append(m+' quote '+h[-300:])
       if await g.evaluate("document.querySelectorAll('#prt .qt img,#prt .qt image').length")<4: er.append(m+' quote images')
       if out: await g.pdf(path=f'{out}/{m}_quote.pdf',prefer_css_page_size=True)
