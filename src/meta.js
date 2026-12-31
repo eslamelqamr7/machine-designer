@@ -4,6 +4,9 @@ mUnit:['Item weight','وزن الشيكارة أو الكرتونة الواحد
 lUnit:['Item length','طول الشيكارة في اتجاه مشي السير','load'],
 bUnit:['Item width','عرض الشيكارة بعرض السير','load'],
 hUnit:['Item height','ارتفاع الشيكارة. للرسم بس، مش داخل في الحساب','load'],
+rig:['Load type','الحمل الصلب بيقف على كام رول بس، والمرن بيفرش عليهم كلهم','load'],
+kd:['Impact factor','الخبطة بتزوّد الحمل كام مرة وقت ما القطعة بتنزل على السير','idler'],
+tp:['Bearing plate thickness','تخانة اللوح اللي ماسك كرسي البلي','plate'],
 gap:['Gap between items','الفراغ بين كل شيكارة واللي بعدها. صفر يعني لازقين في بعض، وده أصعب حمل','load'],
 v:['Belt speed','السير بيمشي كام متر في الثانية','belt'],
 L:['Conveyor length','من نص البكرة اللي ورا لنص اللي قدام. طول السير نفسه البرنامج بيحسبه','belt'],
@@ -63,6 +66,7 @@ mM:['Machine mass','وزن المكنة كلها من غير حمل','frame'],
 aL:['Leg tube size','ضلع ماسورة الرجل المربعة','leg'],
 tL:['Leg tube wall','تخانة جدار ماسورة الرجل','leg'],
 Hb:['Belt height from floor','من الأرض لوش السير من فوق','leg'],
+td:['Pulley end disc thickness','تخانة القرص اللي ماسك ماسورة البكرة في الـ hub','pulleyH'],
 dr:['Idler diameter','قطر الرول','idler'],
 dsr:['Idler shaft diameter','قطر العمود الثابت اللي جوه الرول','idler']};
 // النتايج: مفتاحها رقم الخطوة + الترتيب => [إنجليزي، الجزء أو المقاس]
@@ -79,9 +83,9 @@ takeup:[['Open belt length','belt'],['Calculated travel','trav'],['Travel by 2% 
 load:[['Total pulley load','shaft'],['Load per hub and bearing','shaft']],bend:[['Bending stress','shaft'],['Bending moment','arm']],
 tors:[['Shear at gearbox end','de'],['Shear at main shaft','ds'],['Safety factor','shaft']],comb:[['Equivalent stress','shaft'],['Safety factor','shaft']],
 fat:[['Fatigue safety factor','shaft'],['Endurance limit','shaft'],['Minimum diameter by fatigue','ds']],defl:[['Mid-span deflection','shaft'],['Limit','shaft'],['Slope at bearing','shaft']],
-key:[['Hub key','lk1'],['Gearbox key','lk2'],['Gearbox key shear','lk2'],['Gearbox key pressure','lk2']],jam:[['Jam safety factor','shaft'],['Jam torque','drive'],['Shaft end shear','de'],['Gearbox key shear','lk2'],['Gearbox key pressure','lk2']],brg:[['Bearing','brg'],['Bearing life','brg'],['Static safety','brg']],
-plate:[['Bolt couple force','sb'],['Tightening torque','sb'],['Plate moment','off']],frame:[['Side beam stress','frame'],['Bending moment','bay'],['Deflection between legs','bay']],
+key:[['Hub key','lk1'],['Gearbox key','lk2'],['Gearbox key shear','lk2'],['Gearbox key pressure','lk2']],pul:[['Hub weld stress range','pulleyH'],['Shell weld stress range','pulleyH'],['Disc moment','pulleyH'],['Shell stress','pulleyH']],react:[['Torque arm reaction','drive'],['Bracket size','drive'],['Bracket stress','drive'],['Torque arm thickness','drive'],['Cross member stress','frame']],jam:[['Jam safety factor','shaft'],['Jam torque','drive'],['Shaft end shear','de'],['Gearbox key shear','lk2'],['Gearbox key pressure','lk2']],brg:[['Bearing','brg'],['Bearing life','brg'],['Static safety','brg']],
+plate:[['Bolt couple force','sb'],['Tightening torque','sb'],['Plate moment','off'],['Bearing plate stress','plate']],frame:[['Side beam stress','frame'],['Bending moment','bay'],['Deflection between legs','bay']],
 leg:[['Load per leg','leg'],['Compression stress','leg'],['Slenderness','leg'],['Buckling load','leg'],['Leg tube length','hl']],
-idler:[['Idler load','a'],['Idler shaft stress','dsr'],['Idler speed','dr'],['Idler bearing life','idler']]};
-export const BASIC=['L','B','Hb','mUnit','lUnit','bUnit','hUnit','v'];
+idler:[['Idler load','a'],['Idler shaft stress','dsr'],['Idler speed','dr'],['Idler bearing life','idler'],['Static safety','idler'],['Roller tube stress','idler']]};
+export const BASIC=['L','B','Hb','rig','mUnit','lUnit','bUnit','hUnit','v'];
 export const EX={L:'6',Hb:'850',mUnit:'50',lUnit:'900',bUnit:'650',hUnit:'220',v:'0.25'};

@@ -6,6 +6,7 @@
  "scripts": {
   "build": "node tools/build.mjs",
   "check": "node tests/check.mjs",
+  "review": "node tests/dump.mjs | python3 tests/independent.py",
   "check:full": "node tests/check.mjs full",
   "test": "node tests/check.mjs && node tools/build.mjs && python3 tests/ui.py"
  },
