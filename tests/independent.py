@@ -23,7 +23,7 @@ for d in D:
     rg=str(i['rig'])=='1';wl=((.25*ql if rg else ql)+i['qB'])*math.cos(be)*g;Tt=i['T2']-(i['qB']*g*H if be else 0);cmp('sag',c['sag'],wl*(i['a']/1000)**2/8/Tt*1000)
     wl=(ql+i['qB'])*math.cos(be)*g;w=max(wl*i['a']/1000,(i['mUnit']*g*math.cos(be)/(3 if i['_hv'] else 2)+i['qB']*g*math.cos(be)*i['a']/1000) if rg else 0)*i['kd'];cmp('roller load',c['Wi'],w)
     # رد فعل ذراع العزم
-    cmp('jam torque',c['Tj'],i['kj']*T)
+    cmp('jam torque',c['Tj'],max(i['kj']*T,i['Tgb']))
     if d['bad']:W.setdefault('bad cases',[0,0,0]);W['bad cases'][0]+=1
 bad=0
 for k,v in W.items():print(f'{k:26s} {v[0]:4d} حالة، أكبر فرق {v[1]*100:.2f}%'+('  ✗' if v[2] else ''));bad+=v[2]
