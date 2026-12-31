@@ -1,10 +1,10 @@
 {
- "versionName": "1.7",
- "notes": "الونش: حزام أمان خلفي وحساب فلتان اللوح من الفاكيوم، وهويستات من كتالوج Kito",
+ "versionName": "1.8",
+ "notes": "فلو التصنيع بقى مراحل منظمة، والحزام الخلفي في الونش بقى يتحسب على قد الحمل",
  "web": {
-  "version": 8,
+  "version": 9,
   "file": "index.html",
-  "sha256": "4fff63d16bf7a38b8c327074853475e036247dc8099c4abb3538139f615cedb4"
+  "sha256": "0bb04e6d91eb563fe39a735949198c6c5f0e3c103ca38c73aaf52d5b04d85e4a"
  },
  "apk": {
   "versionCode": 4,
