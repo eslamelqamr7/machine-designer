@@ -8,16 +8,26 @@ async def main():
     b=await p.chromium.launch(channel=os.environ.get('CHANNEL') or None,args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']);er=[]
     async def page():
       c=await b.new_context(viewport={'width':390,'height':800},device_scale_factor=1,is_mobile=True,has_touch=True);g=await c.new_page();g.on('pageerror',lambda e:er.append(str(e)));g.on('console',lambda m:er.append(m.text) if m.type=='error' else None);await g.add_init_script(S);await g.goto(U);await g.click('#wel');return g
-    g=await page();ids=await g.evaluate("[...document.querySelectorAll('.mc[data-m]')].map(x=>x.dataset.m)");await g.context.close();print('machines',ids)
-    for m in ids:
+    g=await page();secs=await g.evaluate("[...document.querySelectorAll('[data-a=sec]')].map(x=>x.dataset.m)");ids=[]
+    for sc in secs:
+      await g.click(f'[data-a=sec][data-m={sc}]');ids+=[(sc,m) for m in await g.evaluate("[...document.querySelectorAll('.mc[data-a=open]')].map(x=>x.dataset.m)")]
+      if SHOT: await g.screenshot(path=f'{SHOT}/sec_{sc}.png')
+      await g.click('[data-a=home]')
+    await g.context.close();print('machines',ids)
+    for sc,m in ids:
       g=await page();n=0
       async def ok(w):
         nonlocal n;n+=1;t=await g.inner_text('#main');bad=[l for l in t.split('\n') if re.search(r'NaN|undefined|Infinity|=>|\[object',l)]
         if bad: er.append(f'{m} {w}: {bad[:2]}')
         ov=await g.evaluate("(()=>{const m=document.querySelector('#main');return m.scrollWidth-m.clientWidth})()")
         if ov>1 and w!='3d': er.append(f'{m} {w}: overflow {ov}')
-        if SHOT and w in('3d','parts','flow','cost'): await g.screenshot(path=f'{SHOT}/{m}_{w}.png')
-      await g.click(f'[data-a=open][data-m={m}]')
+        if SHOT and w in('ready','3d','parts','flow','cost'): await g.screenshot(path=f'{SHOT}/{m}_{w}.png')
+      await g.click(f'[data-a=sec][data-m={sc}]')
+      if await g.query_selector(f'[data-a=ready][data-m={m}]'):
+        await g.click(f'[data-a=ready][data-m={m}]');await g.wait_for_selector('.nd');await ok('ready')
+        if 'الفحوصات عدّت' not in await g.inner_text('#sum'): er.append(m+' ready design: '+await g.inner_text('#sum'))
+        await g.click('[data-a=home]');await g.click(f'[data-a=sec][data-m={sc}]')
+      await g.click(f'.mc[data-a=open][data-m={m}]')
       for q in await g.query_selector_all('input[data-b]'):
         await q.fill(re.sub(r'[^\d.]','',await q.get_attribute('placeholder')))
       await g.click('[data-a=create]');await g.wait_for_selector('.nd');st=await g.evaluate("document.querySelectorAll('[data-nd]').length");await ok('step 1')
@@ -31,6 +41,10 @@ async def main():
       await g.click('[data-tab=mfg]')
       for s in('flow','ops','calc','chk','parts'):
         await g.click(f'[data-sub="mfg:{s}"]');await ok(s)
+        if s=='flow':
+          await g.click('[data-fv=map]');await ok('map');bx=await g.evaluate("(()=>{const r=document.querySelector('.fb.on').getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]})()")
+          if SHOT: await g.screenshot(path=f'{SHOT}/{m}_map.png');await g.click('[data-a=mfit]');await g.screenshot(path=f'{SHOT}/{m}_mapfit.png')
+          await g.click('[data-fv=list]')
         for j in range(await g.evaluate("document.querySelectorAll('[data-op]').length") if s=='ops' else 0):
           await g.evaluate(f"document.querySelector('[data-op=\"{j}\"]').click()");await ok(f'op {j}')
       ps=await g.evaluate("[...new Set([...document.querySelectorAll('#main [data-part]')].map(x=>x.dataset.part))]")

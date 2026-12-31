@@ -6,9 +6,10 @@
  "scripts": {
   "build": "node tools/build.mjs",
   "check": "node tests/check.mjs",
+  "param": "node tests/param.mjs",
   "review": "node tests/dump.mjs | python3 tests/independent.py",
   "check:full": "node tests/check.mjs full",
-  "test": "node tests/check.mjs && node tools/build.mjs && python3 tests/ui.py"
+  "test": "node tests/check.mjs && node tests/param.mjs && node tests/dump.mjs | python3 tests/independent.py && node tools/build.mjs && python3 tests/ui.py"
  },
  "dependencies": {
   "@fontsource/ibm-plex-sans-arabic": "^6.0.1",
