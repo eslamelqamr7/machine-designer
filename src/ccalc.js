@@ -73,7 +73,7 @@ export function geom(i){const s=sec(i.sec),p=pipe(i.pip),B=SRB[i.dt],q=SRB[i.dr]
  const cage=i.Lr/2+6+i.tl/2,al=o.yB-(o.yb+s.tf/2)+cage;o.align=al;o.hh=i.hh<al+i.tl+45?al:i.hh;o.ms=o.hh>al+.01;o.yR=o.yB-o.hh;o.yA=o.yR+cage;o.yL=o.yR-cage;
  const be=dia(i.be);o.gb=Math.max(s.tw+2*s.r+2.4*be+4,r5(s.tw+3.2*be+10));o.gb=r5(o.gb);o.bw=Math.max(r5(s.b+20),r5(o.gb+3*be));o.ae=r5(1.6*be+6);o.ee=r5(1.4*be+2);o.ext=o.ae+o.ee;
  o.ho=2*r5((B[1]/2)+Math.max(12,.12*B[1]));o.hfl=o.ho+2*r5(Math.max(28,d*.45));// جسم الكرسي وفلانشته
- o.w=2*r5(Math.max(o.rb+15,o.zr+o.rr+8,o.bw/2+5,o.hfl/2+8));o.xf=r5(o.xr+o.rr+12+.7*be);o.xt=r5(Math.max(o.hfl/2+12,d));o.Rn=o.rb+12;o.x0=Math.ceil(Math.max(.6*o.rb,Math.sqrt(Math.max(0,o.Rn**2-(o.w/2-28)**2))));
+ o.ts=i.mL>0&&i.Q>2500?15:i.mL>0&&i.Q>800?10:8;o.w=2*r5(Math.max(o.rb+7+o.ts,o.zr+o.rr+8,o.bw/2+5,o.hfl/2+8));o.xf=r5(o.xr+o.rr+12+.7*be);o.xt=r5(Math.max(o.hfl/2+12,d));o.Rn=o.rb+12;o.x0=Math.ceil(Math.max(.6*o.rb,Math.sqrt(Math.max(0,o.Rn**2-(o.w/2-28)**2))));
  o.xe=o.xf+i.te+i.te;// وش الدراع بعد بلتتين
  o.Lb=i.R+hoist(i.Q)[6]+60-o.xe;o.lc=i.R-o.xf;o.xmin=o.xe+hoist(i.Q)[6]+40;
  o.ds=d+(d<60?10:d<100?14:20);o.pe=o.yB-o.yc;o.ps=Math.max(90,r5(1.4*o.ds));// بروز البنز، والمسافة بين قرصيه
