@@ -21,7 +21,7 @@ for d in D:
     M=Ph*a;cmp('bending stress',c['sb'],M*c['d']/2/I);J=2*I;tau=T*1e3*c['d']/2/J;cmp('von Mises',c['se'],math.hypot(M*c['d']/2/I,math.sqrt(3)*tau))
     Se=min(1,4.51*i['Su']**-.265)*(1.24*c['d']**-.107 if c['d']<=51 else 1.51*c['d']**-.157)*.814*.5*i['Su'];cmp('fatigue n',c['nf'],1/((i['Kf']*c['sb'])/Se+math.sqrt(3)*i['Kfs']*tau/i['Su']))
     rg=str(i['rig'])=='1';wl=((.25*ql if rg else ql)+i['qB'])*math.cos(be)*g;Tt=i['T2']-(i['qB']*g*H if be else 0);cmp('sag',c['sag'],wl*(i['a']/1000)**2/8/Tt*1000)
-    wl=(ql+i['qB'])*math.cos(be)*g;w=max(wl*i['a']/1000,(i['mUnit']*g*math.cos(be)/(3 if i['_hv'] else 2)+i['qB']*g*math.cos(be)*i['a']/1000) if rg else 0)*i['kd'];cmp('roller load',c['Wi'],w)
+    wl=(ql+i['qB'])*math.cos(be)*g;w=max(wl*i['a']/1000,(i['mUnit']*g*math.cos(be)/(3 if i['_hv'] or i['mUnit']>100 else 2)+i['qB']*g*math.cos(be)*i['a']/1000) if rg else 0)*i['kd'];cmp('roller load',c['Wi'],w)
     # رد فعل ذراع العزم
     cmp('jam torque',c['Tj'],max(i['kj']*T,i['Tgb']))
     if d['bad']:W.setdefault('bad cases',[0,0,0]);W['bad cases'][0]+=1
